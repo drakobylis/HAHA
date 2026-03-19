@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Hodnocení učitelů</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(to right, #4facfe, #00f2fe);
+      text-align: center;
+      color: white;
+      padding-top: 50px;
+    }
+
+    .card {
+      background: white;
+      color: black;
+      padding: 30px;
+      margin: auto;
+      width: 300px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    }
+
+    button {
+      margin: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #4facfe;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #007bff;
+    }
+
+    #vysledky {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>Vyber lepšího učitele</h1>
+
+  <h2 id="jmeno1"></h2>
+  <button onclick="vote(0)">Vybrat</button>
+
+  <h2 id="jmeno2"></h2>
+  <button onclick="vote(1)">Vybrat</button>
+
+  <p id="info"></p>
+  <div id="vysledky"></div>
+</div>
+
+<script>
+let ucitele = [
+  "Novák",
+  "Svoboda",
+  "Dvořák",
+  "Černý",
+  "Procházka",
+  "Kučera",
+  "Veselý",
+  "Horák",
+  "Němec",
+  "Pokorný"
+];
+
+let skore = {};
+ucitele.forEach(u => skore[u] = 0);
+
+let aktualni = [];
+let pocetHlasu = 0;
+let maxHlasu = 20; // kolik hodnocení než se ukáže výsledek
+
+function nahodnyVyber() {
+  let i = Math.floor(Math.random() * ucitele.length);
+  let j;
+  do {
+    j = Math.floor(Math.random() * ucitele.length);
+  } while (j === i);
+
+  aktualni = [ucitele[i], ucitele[j]];
+
+  document.getElementById("jmeno1").innerText = aktualni[0];
+  document.getElementById("jmeno2").innerText = aktualni[1];
+}
+
+function vote(index) {
+  if (pocetHlasu >= maxHlasu) return;
+
+  let vyherce = aktualni[index];
+  skore[vyherce]++;
+  pocetHlasu++;
+
+  document.getElementById("info").innerText =
+    "Hlasování: " + pocetHlasu + " / " + maxHlasu;
+
+  if (pocetHlasu >= maxHlasu) {
+    zobrazVysledky();
+  } else {
+    nahodnyVyber();
+  }
+}
+
+function zobrazVysledky() {
+  let serazene = Object.entries(skore)
+    .sort((a, b) => b[1] - a[1]);
+
+  let top3 = serazene.slice(0, 3);
+  let bottom3 = serazene.slice(-3);
+
+  let text = "<h3>🏆 TOP 3</h3>";
+  top3.forEach(u => {
+    text += u[0] + " (" + u[1] + " bodů)<br>";
+  });
+
+  text += "<h3>📉 Nejhorší 3</h3>";
+  bottom3.forEach(u => {
+    text += u[0] + " (" + u[1] + " bodů)<br>";
+  });
+
+  document.getElementById("vysledky").innerHTML = text;
+}
+
+nahodnyVyber();
+</script>
+
+</body>
+</html>
